@@ -1,0 +1,6 @@
+[Unit]
+Description=Record Fedora battery telemetry sample
+
+[Service]
+Type=oneshot
+ExecStart=%h/Projects/fedora-kde-operations-hub/scripts/battery/log-battery-sample.sh
