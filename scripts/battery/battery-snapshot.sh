@@ -2,6 +2,7 @@
 
 set -u
 
+AC_PATH="/sys/class/power_supply/ADP0"
 BATTERY_PATH="/sys/class/power_supply/BAT0"
 
 read_value() {
@@ -62,6 +63,7 @@ fi
 timestamp="$(date --iso-8601=seconds)"
 state="$(read_value "$BATTERY_PATH/status")"
 percentage="$(read_value "$BATTERY_PATH/capacity")"
+ac_online="$(read_value "$AC_PATH/online")"
 
 energy_now="$(read_value "$BATTERY_PATH/energy_now")"
 energy_full="$(read_value "$BATTERY_PATH/energy_full")"
@@ -74,6 +76,7 @@ power_profile="$(get_power_profile)"
 
 echo "TIMESTAMP=$timestamp"
 echo "BATTERY_STATE=$state"
+echo "AC_CONNECTED=$ac_online"
 echo "BATTERY_PERCENT=$percentage"
 echo "ENERGY_REMAINING_WH=$(micro_to_unit "$energy_now")"
 echo "ENERGY_FULL_WH=$(micro_to_unit "$energy_full")"
