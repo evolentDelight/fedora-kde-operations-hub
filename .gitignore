@@ -1,0 +1,42 @@
+# Private workstation inventory
+
+docs/private/
+*-private.md
+
+# Local environment variables and secrets
+
+.env
+.env.*
+!.env.example
+
+# Private keys and certificates
+
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Local logs and runtime files
+
+logs/
+*.log
+*.pid
+
+# Node.js dependencies and generated output
+
+node_modules/
+coverage/
+dist/
+
+# Editor and operating-system metadata
+
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary files
+
+*.tmp
+*.swp
+*~
