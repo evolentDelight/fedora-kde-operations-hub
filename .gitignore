@@ -3,6 +3,10 @@
 docs/private/
 *-private.md
 
+# Private runtime telemetry
+data/private/
+reports/private/
+
 # Local environment variables and secrets
 
 .env
