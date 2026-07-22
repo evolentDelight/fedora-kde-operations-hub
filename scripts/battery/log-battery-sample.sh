@@ -7,6 +7,7 @@ SNAPSHOT_SCRIPT="$SCRIPT_DIR/battery-snapshot.sh"
 
 LOG_DIR="$SCRIPT_DIR/../../data/private/battery"
 LOG_FILE="$LOG_DIR/battery-samples.jsonl"
+LOCK_FILE="$LOG_DIR/battery-log.lock"
 
 if [[ ! -x "$SNAPSHOT_SCRIPT" ]]; then
     echo "ERROR: Snapshot script is missing or not executable: $SNAPSHOT_SCRIPT" >&2
@@ -14,6 +15,13 @@ if [[ ! -x "$SNAPSHOT_SCRIPT" ]]; then
 fi
 
 mkdir -p "$LOG_DIR"
+
+exec 9>"$LOCK_FILE"
+
+if ! flock -n 9; then
+  echo "INFO: Another battery logger instance is already running; skipping sample." >&2
+  exit 0
+fi
 
 if ! snapshot="$("$SNAPSHOT_SCRIPT")"; then
   echo "ERROR: Battery snapshot collection failed." >&2
