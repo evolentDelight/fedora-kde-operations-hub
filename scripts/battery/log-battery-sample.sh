@@ -14,9 +14,20 @@ if [[ ! -x "$SNAPSHOT_SCRIPT" ]]; then
     exit 1
 fi
 
-mkdir -p "$LOG_DIR"
+if ! command -v flock >/dev/null 2>&1; then
+  echo "ERROR: Required command 'flock' was not found." >&2
+  exit 1
+fi
 
-exec 9>"$LOCK_FILE"
+if ! mkdir -p "$LOG_DIR"; then
+  echo "ERROR: Could not create telemetry directory: $LOG_DIR" >&2
+  exit 1
+fi
+
+if ! exec 9>"$LOCK_FILE"; then
+  echo "ERROR: Could not open lock file: $LOCK_FILE" >&2
+  exit 1
+fi
 
 if ! flock -n 9; then
   echo "INFO: Another battery logger instance is already running; skipping sample." >&2
@@ -52,6 +63,8 @@ require_field() {
 }
 
 timestamp="$(get_field TIMESTAMP)"
+boot_id="$(get_field BOOT_ID)"
+uptime_seconds="$(get_field UPTIME_SECONDS)"
 battery_state="$(get_field BATTERY_STATE)"
 ac_connected="$(get_field AC_CONNECTED)"
 battery_percent="$(get_field BATTERY_PERCENT)"
@@ -64,9 +77,16 @@ brightness="$(get_field BRIGHTNESS_PERCENT)"
 power_profile="$(get_field POWER_PROFILE)"
 
 if ! require_field "TIMESTAMP" "$timestamp" ||
+  ! require_field "BOOT_ID" "$boot_id" ||
+  ! require_field "UPTIME_SECONDS" "$uptime_seconds" ||
   ! require_field "BATTERY_STATE" "$battery_state" ||
   ! require_field "BATTERY_PERCENT" "$battery_percent" ||
   ! require_field "AC_CONNECTED" "$ac_connected"; then
+  exit 1
+fi
+
+if [[ ! "$uptime_seconds" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
+  echo "ERROR: UPTIME_SECONDS is not a valid number: $uptime_seconds" >&2
   exit 1
 fi
 
@@ -82,6 +102,8 @@ if [[ "$ac_connected" != "0" && "$ac_connected" != "1" ]]; then
 fi
 
 if ! TIMESTAMP="$timestamp" \
+BOOT_ID="$boot_id" \
+UPTIME_SECONDS="$uptime_seconds" \
 BATTERY_STATE="$battery_state" \
 AC_CONNECTED="$ac_connected" \
 BATTERY_PERCENT="$battery_percent" \
@@ -132,6 +154,10 @@ log_file = sys.argv[1]
 
 sample = {
   "timestamp": os.environ.get("TIMESTAMP"),
+  "system": {
+    "bootId": os.environ.get("BOOT_ID"),
+    "uptimeSeconds": number_or_none("UPTIME_SECONDS"),
+  },
   "battery": {
     "state": os.environ.get("BATTERY_STATE"),
     "percent": integer_or_none("BATTERY_PERCENT"),

@@ -44,3 +44,7 @@ Thumbs.db
 *.tmp
 *.swp
 *~
+
+# Python files
+__pycache__/
+*.pyc

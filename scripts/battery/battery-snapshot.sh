@@ -4,6 +4,8 @@ set -u
 
 AC_PATH="/sys/class/power_supply/ADP0"
 BATTERY_PATH="/sys/class/power_supply/BAT0"
+BOOT_ID_PATH="/proc/sys/kernel/random/boot_id"
+UPTIME_PATH="/proc/uptime"
 
 read_value() {
   local file="$1"
@@ -15,7 +17,7 @@ read_value() {
   fi
 }
 
-micro_to_unit(){
+micro_to_unit() {
   local value="$1"
 
   if [[ "$value" =~ ^[0-9]+$ ]]; then
@@ -74,7 +76,16 @@ voltage_now="$(read_value "$BATTERY_PATH/voltage_now")"
 brightness_percent="$(get_brightness_percent)"
 power_profile="$(get_power_profile)"
 
+boot_id="$(read_value "$BOOT_ID_PATH")"
+if [[ -r "$UPTIME_PATH" ]]; then
+  uptime_seconds="$(awk '{print $1}' "$UPTIME_PATH")"
+else
+  uptime_seconds="unknown"
+fi
+
 echo "TIMESTAMP=$timestamp"
+printf 'BOOT_ID=%s\n' "$boot_id"
+printf 'UPTIME_SECONDS=%s\n' "$uptime_seconds"
 echo "BATTERY_STATE=$state"
 echo "AC_CONNECTED=$ac_online"
 echo "BATTERY_PERCENT=$percentage"
